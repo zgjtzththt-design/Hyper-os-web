@@ -1,0 +1,8 @@
+{
+  "name": "iOS Swift Browser",
+  "description": "A high-performance iOS replica featuring a smooth browser, optimized touch gestures, and a sleek modern interface.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
