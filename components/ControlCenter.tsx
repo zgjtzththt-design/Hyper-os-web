@@ -1,7 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Wifi, Bluetooth, Signal, Flashlight, Moon, RotateCw, Plane, Smartphone, MapPin, Layers, Sun, Volume2, Music, SkipBack, SkipForward, Play, Pause, X, ChevronDown } from 'lucide-react';
-import { motion } from 'motion/react';
 import { ControlCenterSettings, Song, AnimationSettings } from '../types';
 import { playSound } from '../utils/SoundManager';
 
@@ -49,17 +48,17 @@ const ElasticSlider = ({ icon: Icon, value, onChange, min = 0, max = 100 }: any)
             const scaleX = 1 - Math.min(overflow / 200, 0.05);
             const scaleY = 1 + Math.min(overflow / 200, 0.1);
             containerRef.current.style.transformOrigin = "top";
-            containerRef.current.style.transform = `scale(${scaleX}, ${scaleY})`;
+            containerRef.current.style.transform = `scale3d(${scaleX}, ${scaleY}, 1)`;
             newHeight = 0;
         } else if (newHeight > h) {
             const overflow = newHeight - h;
             const scaleX = 1 - Math.min(overflow / 200, 0.05);
             const scaleY = 1 + Math.min(overflow / 200, 0.1);
             containerRef.current.style.transformOrigin = "bottom";
-            containerRef.current.style.transform = `scale(${scaleX}, ${scaleY})`;
+            containerRef.current.style.transform = `scale3d(${scaleX}, ${scaleY}, 1)`;
             newHeight = h;
         } else {
-            containerRef.current.style.transform = "scale(1, 1)";
+            containerRef.current.style.transform = "scale3d(1, 1, 1)";
         }
 
         // Calculate Percentage
@@ -71,8 +70,8 @@ const ElasticSlider = ({ icon: Icon, value, onChange, min = 0, max = 100 }: any)
     const handlePointerUp = () => {
         setDragging(false);
         if (containerRef.current) {
-            containerRef.current.style.transform = "scale(1, 1)";
-            containerRef.current.style.transition = "transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)";
+            containerRef.current.style.transform = "scale3d(1, 1, 1)";
+            containerRef.current.style.transition = "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)";
             setTimeout(() => {
                 if(containerRef.current) containerRef.current.style.transition = "none";
             }, 500);
@@ -103,34 +102,35 @@ const ElasticSlider = ({ icon: Icon, value, onChange, min = 0, max = 100 }: any)
 // Animated Item Wrapper
 const AnimatedItem = ({ children, index, isOpen, className, onClick, type = 'slide' }: any) => {
     // Determine animation based on type
-    let closedStyle = {};
-    let openStyle = { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 };
+    let closedStyle: React.CSSProperties = {};
+    let openStyle: React.CSSProperties = { transform: 'translate3d(0,0,0) scale3d(1,1,1)', opacity: 1 };
     let delay = isOpen ? index * 40 : (15 - index) * 20;
 
     switch (type) {
         case 'zoom':
-            closedStyle = { transform: 'scale(0.5)', opacity: 0 };
+            closedStyle = { transform: 'scale3d(0.5, 0.5, 1)', opacity: 0 };
             break;
         case 'fade':
-            closedStyle = { transform: 'scale(1)', opacity: 0 };
+            closedStyle = { transform: 'scale3d(1, 1, 1)', opacity: 0 };
             break;
         case 'elastic':
-            closedStyle = { transform: `translateY(${index * 20 + 50}px) scale(0.8)`, opacity: 0 };
+            closedStyle = { transform: `translate3d(0, ${index * 20 + 50}px, 0) scale3d(0.8, 0.8, 1)`, opacity: 0 };
             delay = isOpen ? index * 60 : 0;
             break;
         case 'slide':
         default:
-            closedStyle = { transform: `translateY(${index < 2 ? 60 : 30}px) scale(0.9)`, opacity: 0 };
+            closedStyle = { transform: `translate3d(0, ${index < 2 ? 60 : 30}px, 0) scale3d(0.9, 0.9, 1)`, opacity: 0 };
             break;
     }
     
     return (
         <div 
             onClick={onClick}
-            className={`transition-all duration-500 cubic-bezier(0.34, 1.56, 0.64, 1) ${className}`}
+            className={`transition-all duration-500 ${className}`}
             style={{
                 ... (isOpen ? openStyle : closedStyle),
                 transitionDelay: `${delay}ms`,
+                transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
                 zIndex: isOpen ? 10 : 0,
                 willChange: 'transform, opacity',
                 WebkitBackfaceVisibility: 'hidden',
@@ -210,27 +210,24 @@ const ControlCenter: React.FC<ControlCenterProps> = ({ isOpen, onClose, settings
             className={`absolute inset-0 z-[350] h-full w-full overflow-hidden transition-all duration-500 ease-out
             ${isOpen ? 'pointer-events-auto bg-black/20' : 'pointer-events-none bg-transparent'}`}
             style={{ 
-                // We don't translate the container itself anymore to allow the inner items to fly in
-                opacity: isOpen ? 1 : 0.01,
+                opacity: isOpen ? 1 : 0,
                 backdropFilter: isOpen ? `blur(${blurAmount}px)` : 'blur(0px)'
             }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
-        <motion.div 
-            className="relative w-full h-full p-5 pt-12 flex flex-col gap-4 font-sans select-none"
+        <div 
+            className={`relative w-full h-full p-5 pt-12 flex flex-col gap-4 font-sans select-none transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
             onClick={(e) => e.stopPropagation()} 
-            animate={{ opacity: isOpen ? 1 : 0.01 }}
         >
             {/* Header (Date & Close) */}
             <div className="flex justify-between items-center px-1 mb-2">
                 <div className="flex flex-col">
-                    <motion.span 
-                        layoutId="cc-clock"
+                    <span 
                         className="text-3xl font-light text-white tracking-wide font-['Cairo']"
                     >
                         {currentTime.getHours()}:{currentTime.getMinutes().toString().padStart(2, '0')}
-                    </motion.span>
+                    </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center cursor-pointer active:scale-95 transition-transform pointer-events-auto" onClick={onClose}>
                     <X size={20} className="text-white" />
@@ -321,7 +318,7 @@ const ControlCenter: React.FC<ControlCenterProps> = ({ isOpen, onClose, settings
                 <div className={`mt-auto w-full flex flex-col items-center justify-center pb-2 transition-opacity duration-500 ${isOpen ? 'opacity-50 delay-500' : 'opacity-0'}`}>
                     <div className="w-12 h-1 bg-gray-500 rounded-full mb-1"></div>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

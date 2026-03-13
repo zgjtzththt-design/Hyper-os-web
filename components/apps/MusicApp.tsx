@@ -224,7 +224,11 @@ const MusicApp: React.FC<MusicAppProps> = ({ tracks, currentSong, isPlaying, onP
 
             {/* --- Full Screen Player Overlay --- */}
             <div 
-                className={`absolute inset-0 bg-white z-50 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isFullPlayer ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}`}
+                className={`absolute inset-0 bg-white z-50 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isFullPlayer ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                style={{
+                    transform: isFullPlayer ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
+                    willChange: 'transform, opacity'
+                }}
             >
                 {/* Dynamic Background */}
                 {currentSong && (

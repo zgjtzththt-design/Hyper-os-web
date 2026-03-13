@@ -79,7 +79,7 @@ const TimerApp: React.FC<TimerAppProps> = ({ isRunning, startTime, accumulated, 
                         {/* Second Hand */}
                         <div 
                             className="absolute top-0 w-[2px] h-[128px] bg-orange-500 origin-bottom"
-                            style={{ transform: `rotate(${rotation}deg) translateY(-50%)` }}
+                            style={{ transform: `rotate(${rotation}deg) translate3d(0, -50%, 0)` }}
                         >
                             <div className="absolute bottom-0 left-[-3px] w-2 h-2 bg-orange-500 rounded-full"></div>
                         </div>

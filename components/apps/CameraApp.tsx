@@ -166,7 +166,7 @@ const CameraApp: React.FC = () => {
                             playsInline 
                             muted 
                             className={`w-full h-full object-cover transition-all duration-700 ${hasPermission === false ? 'hidden' : 'opacity-100'}`}
-                            style={{ transform: `scale(${zoom})`, animation: 'fadeIn 0.5s ease-in' }}
+                            style={{ transform: `scale3d(${zoom}, ${zoom}, 1)`, animation: 'fadeIn 0.5s ease-in' }}
                         />
 
                         {/* Focus Indicator */}

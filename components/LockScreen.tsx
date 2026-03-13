@@ -222,7 +222,7 @@ const LockScreen: React.FC<LockScreenProps> = ({
         const baseStyle = { 
             fontFamily: config.clockFont, 
             fontWeight: config.clockWeight || 500,
-            transform: `scale(${width}, ${height})`,
+            transform: `scale3d(${width}, ${height}, 1)`,
             transformOrigin: 'center top',
         };
 
@@ -409,9 +409,9 @@ const LockScreen: React.FC<LockScreenProps> = ({
     const baseScale = isAOD ? 0.85 : 1;
     const baseOpacity = isAOD ? 0.8 : 1;
     const contentStyle = {
-        transform: `translateY(${dragOffset}px) scale(${baseScale - dragProgress * 0.15}) rotate(0.001deg)`, // Move up and shrink slightly
+        transform: `translate3d(0, ${Math.abs(dragOffset) * 0.2}px, 0) scale3d(${baseScale - dragProgress * 0.3}, ${baseScale - dragProgress * 0.3}, 1) rotate(0.001deg)`, // Sink back and shrink
         opacity: baseOpacity - dragProgress * 1.5, // Fade out faster than move
-        transition: isDragging ? 'none' : 'all 0.7s cubic-bezier(0.32, 0.72, 0, 1)', // Match AOD transition
+        transition: isDragging ? 'none' : 'all 0.7s cubic-bezier(0.16, 1, 0.3, 1)', // Match AOD transition
         WebkitBackfaceVisibility: 'hidden',
         backfaceVisibility: 'hidden',
         WebkitTransformStyle: 'preserve-3d',
@@ -423,9 +423,13 @@ const LockScreen: React.FC<LockScreenProps> = ({
     return (
         <div 
             className={`absolute inset-0 z-[160] overflow-hidden bg-black text-white select-none transition-all duration-500
-                ${isSliding ? '-translate-y-full opacity-50' : 'translate-y-0'}
                 ${isCustomizing ? 'p-6' : ''}
             `}
+            style={{
+                transform: isSliding ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
+                opacity: isSliding ? 0.5 : 1,
+                willChange: 'transform, opacity'
+            }}
             onMouseDown={onTouchStart}
             onMouseUp={onTouchEnd}
             onMouseMove={onTouchMove}
@@ -455,7 +459,8 @@ const LockScreen: React.FC<LockScreenProps> = ({
                 style={{ 
                     backgroundImage: !isVideoWallpaper ? `url(${wallpaper})` : undefined,
                     filter: isAOD ? 'brightness(0.4)' : 'brightness(1)',
-                    transform: isAOD ? 'scale(1.2)' : 'scale(1)',
+                    transform: isSliding ? 'translate3d(0, 100%, 0) scale(1)' : (isAOD ? 'scale(1.2)' : 'scale(1)'),
+                    opacity: isSliding ? 0 : 1,
                 }}
             >
                 {isVideoWallpaper && (

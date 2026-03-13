@@ -1,6 +1,5 @@
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import { BatterySettings } from '../types';
 
 interface StatusBarProps {
@@ -31,12 +30,11 @@ const StatusBar: React.FC<StatusBarProps> = ({ lightMode, isOpen, batterySetting
             style={{ textShadow: lightMode ? 'none' : '0 1px 2px rgba(0,0,0,0.1)' }}
         >
             {/* Time (Left) */}
-            <motion.div 
-                layoutId="cc-clock"
+            <div 
                 className={`text-[15px] font-semibold tracking-wide w-[60px] transition-opacity duration-300 ${isDynamicIslandExpanded ? 'opacity-0' : 'opacity-100'}`}
             >
                 {time}
-            </motion.div>
+            </div>
 
             {/* Right Side Icons */}
             <div className={`flex items-center gap-2.5 transition-opacity duration-300 ${isDynamicIslandExpanded ? 'opacity-0' : 'opacity-100'}`} dir="ltr">
@@ -48,7 +46,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ lightMode, isOpen, batterySetting
                     <div className={`w-[24px] h-[11px] border-[1.5px] ${lightMode ? 'border-black/50' : 'border-white/50'} rounded-[3px] relative flex items-center p-[1px]`}>
                         <div className={`h-full rounded-[1.5px] ${lightMode ? 'bg-black' : 'bg-white'}`} style={{ width: `${batterySettings?.level || 85}%` }}></div>
                         {/* Battery Nub */}
-                        <div className={`absolute -right-[3px] top-1/2 -translate-y-1/2 w-[2px] h-[4px] rounded-r-[1px] ${lightMode ? 'bg-black/50' : 'bg-white/50'}`}></div>
+                        <div className={`absolute -right-[3px] top-1/2 w-[2px] h-[4px] rounded-r-[1px] ${lightMode ? 'bg-black/50' : 'bg-white/50'}`} style={{ transform: 'translate3d(0, -50%, 0)' }}></div>
                     </div>
                 </div>
             </div>

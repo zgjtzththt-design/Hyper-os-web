@@ -121,15 +121,16 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
         const unlockType = devAnimationSettings?.unlockAnimationType || 'slide_up';
 
         if (isHidden) {
-            let initialTransform = `scale(${startScale}) translateY(${animationSettings.translateY + 60}px) rotate(0.001deg)`;
-            if (unlockType === 'fade') initialTransform = 'scale(1) translateY(0) rotate(0.001deg)';
-            if (unlockType === 'zoom') initialTransform = 'scale(0.5) translateY(0) rotate(0.001deg)';
+            let initialTransform = `scale3d(${startScale}, ${startScale}, 1) translate3d(0, ${animationSettings.translateY}px, 0) rotate(0.001deg)`;
+            if (unlockType === 'fade') initialTransform = 'scale3d(1, 1, 1) translate3d(0, 0, 0) rotate(0.001deg)';
+            if (unlockType === 'zoom') initialTransform = 'scale3d(0.5, 0.5, 1) translate3d(0, 0, 0) rotate(0.001deg)';
             
             return { 
                 transform: initialTransform, 
                 opacity: 0,
                 filter: 'none', 
                 transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in',
+                willChange: 'transform, opacity',
                 WebkitBackfaceVisibility: 'hidden',
                 backfaceVisibility: 'hidden'
             };
@@ -167,20 +168,21 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
             if (engine === 'ultra') renderingProps.perspective = '2000px';
 
             return { 
-                transform: 'scale(1) translateY(0) rotate(0.001deg)', 
+                transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0) rotate(0.001deg)', 
                 opacity: 1,
                 filter: 'none',
                 transition: `
-                   transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) ${stagger}ms, 
+                   transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) ${stagger}ms, 
                    opacity 0.6s ease-out ${stagger}ms
                 `,
+                willChange: 'transform, opacity',
                 ...renderingProps
             };
         }
 
         if (isActive) {
             return {
-                transform: `scale(1) translate3d(${parallaxX}px, ${parallaxY}px, 0) rotate(0.001deg)`,
+                transform: `scale3d(1, 1, 1) translate3d(${parallaxX}px, ${parallaxY}px, 0) rotate(0.001deg)`,
                 opacity: 0,
                 transition: 'opacity 0.05s ease',
                 WebkitBackfaceVisibility: 'hidden',
@@ -191,7 +193,7 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
         if (bounceTrigger > 0 && (devAnimationSettings?.dockBounceEnabled ?? true)) {
             const stagger = index * 50;
             return {
-                animation: `icon-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${stagger}ms`,
+                animation: `icon-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${stagger}ms`,
                 WebkitBackfaceVisibility: 'hidden',
                 backfaceVisibility: 'hidden'
             };
@@ -199,11 +201,12 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
 
         if (isDragOver) {
             return {
-                transform: 'scale(1.15) rotate(0.001deg)',
+                transform: 'scale3d(1.15, 1.15, 1) translate3d(0, 0, 0) rotate(0.001deg)',
                 opacity: 1,
                 filter: 'brightness(1.2)',
                 transition: 'transform 0.2s ease',
                 zIndex: 50,
+                willChange: 'transform',
                 WebkitBackfaceVisibility: 'hidden',
                 backfaceVisibility: 'hidden'
             };
@@ -212,9 +215,10 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
         if (isDraggingSource) {
             return {
                 opacity: 0.4,
-                transform: 'scale(0.9) rotate(0.001deg)',
+                transform: 'scale3d(0.9, 0.9, 1) translate3d(0, 0, 0) rotate(0.001deg)',
                 filter: 'grayscale(1)',
                 transition: 'opacity 0.2s ease',
+                willChange: 'transform, opacity',
                 WebkitBackfaceVisibility: 'hidden',
                 backfaceVisibility: 'hidden'
             };
@@ -247,10 +251,10 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
         if (engine === 'ultra') renderingProps.perspective = '2000px';
 
         return { 
-            transform: `scale(1) translate3d(${parallaxX}px, ${parallaxY}px, 0) rotate(0.001deg)`, 
+            transform: `scale3d(1, 1, 1) translate3d(${parallaxX}px, ${parallaxY}px, 0) rotate(0.001deg)`, 
             opacity: 1, 
             filter: 'none',
-            transition: isEditing ? 'none' : 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)',
+            transition: isEditing ? 'none' : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
             ...renderingProps
         };
     };
@@ -311,7 +315,7 @@ const IconItem: React.FC<IconItemProps> = React.memo(({
                         className={`icon-container w-[60px] h-[60px] transition-all overflow-hidden ${isEditing ? 'pointer-events-none' : ''}`}
                         style={{ 
                             borderRadius: effectiveBorderRadius,
-                            transform: `scale(${currentStyle.scale * iconScale})`,
+                            transform: `scale3d(${currentStyle.scale * iconScale}, ${currentStyle.scale * iconScale}, 1)`,
                         }}
                     >
                         {isFolder ? (
@@ -806,7 +810,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Side Edit Button (Visible when Editing) */}
             {isEditing && (
-                <div className="absolute top-1/2 -translate-y-1/2 right-0 z-[100] animate-in slide-in-from-right-10 duration-500">
+                <div className="absolute top-1/2 right-0 z-[100] animate-in slide-in-from-right-10 duration-500" style={{ transform: 'translate3d(0, -50%, 0)' }}>
                     <button 
                         onClick={() => setIsMenuOpen(true)}
                         className={`bg-[#1c1c1e]/80 backdrop-blur-xl border-l border-y border-white/10 rounded-l-2xl p-3 text-white shadow-2xl hover:bg-[#1c1c1e] active:scale-95 transition-all flex flex-col items-center gap-2
@@ -910,7 +914,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
             {(widgets.length > 0 || isEditing) && (
                 <div 
                     className={`px-6 flex flex-col gap-4 mb-4 transition-all duration-700 ease-out ${isEditing ? 'gap-6 pointer-events-none' : ''}`} 
-                    style={isHidden ? { opacity: 0, transform: 'scale(0.9) translateY(20px)' } : containerStyle}
+                    style={isHidden ? { opacity: 0, transform: 'scale3d(0.9, 0.9, 1) translate3d(0, 20px, 0)' } : containerStyle}
                 >
                     {widgets.includes('clock') && (
                         <div className={`h-32 rounded-3xl bg-white/20 backdrop-blur-md flex flex-col justify-center px-6 relative ${isEditing ? 'animate-pulse ring-2 ring-blue-400 pointer-events-auto' : ''}`}>
@@ -1024,10 +1028,10 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
                         : `transform ${animationSettings.duration}s ${animationSettings.bezier}, opacity ${animationSettings.duration}s ease`, 
                      
                      transform: isHidden 
-                        ? 'translateY(100px)' 
+                        ? 'translate3d(0, 100px, 0)' 
                         : (isEditing 
-                            ? 'translateY(-20px) scale(0.8)' // Shrink dock in edit mode too
-                            : (shouldRecede ? 'scale(0.85)' : 'translateY(0)') 
+                            ? 'translate3d(0, -20px, 0) scale3d(0.8, 0.8, 1)' // Shrink dock in edit mode too
+                            : (shouldRecede ? 'scale3d(0.85, 0.85, 1)' : 'translate3d(0, 0, 0)') 
                         ),
                      opacity: isHidden ? 0 : (shouldRecede ? 0.5 : 1),
                      backdropFilter: `blur(${dockBlur}px)`
@@ -1318,16 +1322,16 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
                     100% { transform: rotate(0deg); }
                 }
                 @keyframes icon-pop {
-                    0% { transform: scale(1); }
-                    40% { transform: scale(1.2); }
-                    70% { transform: scale(0.9); }
-                    100% { transform: scale(1); }
+                    0% { transform: scale3d(1, 1, 1); }
+                    40% { transform: scale3d(1.2, 1.2, 1); }
+                    70% { transform: scale3d(0.9, 0.9, 1); }
+                    100% { transform: scale3d(1, 1, 1); }
                 }
                 .icon-spring {
                     /* Removed hardcoded transition to allow getStyles to control it precisely */
                 }
                 .icon-spring:active {
-                    transform: scale(var(--icon-press-scale, 0.9));
+                    transform: scale3d(var(--icon-press-scale, 0.9), var(--icon-press-scale, 0.9), 1);
                     transition: transform 0.1s ease-out;
                 }
                 .vertical-text {

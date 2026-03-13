@@ -202,7 +202,7 @@ const AlwaysOnDisplay: React.FC<AlwaysOnDisplayProps> = ({ onWake, settings, cur
             {/* --- Line Animation Effect --- */}
             <div className={`absolute inset-0 flex items-center justify-center pointer-events-none z-[100] transition-all duration-1000 ${isStacked ? 'items-start px-8' : ''}`}
                 style={{
-                    transform: `translate(${offset.x}px, ${offset.y}px)`
+                    transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`
                 }}
             >
                 <div 
@@ -221,7 +221,7 @@ const AlwaysOnDisplay: React.FC<AlwaysOnDisplayProps> = ({ onWake, settings, cur
                 className={`flex flex-col gap-6 mt-12 transition-all duration-1000 ease-out z-10 w-full ${isStacked ? 'items-start' : 'items-center'}`}
                 style={{ 
                     opacity: isMounted ? dimming : 0,
-                    transform: `translate(${offset.x}px, ${offset.y}px) scale(${isMounted ? 0.9 : 1.1})`,
+                    transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale3d(${isMounted ? 0.9 : 1.1}, ${isMounted ? 0.9 : 1.1}, 1)`,
                     filter: dimming < 0.5 ? 'brightness(0.5)' : 'none' // Darken content slightly
                 }}
             >

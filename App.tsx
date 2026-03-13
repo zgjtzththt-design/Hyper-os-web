@@ -11,7 +11,6 @@ import AlwaysOnDisplay from './components/AlwaysOnDisplay';
 import DynamicIsland from './components/DynamicIsland'; 
 import TwrpScreen from './components/TwrpScreen';
 import { playSound } from './utils/SoundManager';
-import { motion, MotionConfig } from 'motion/react';
 import { CheckCircle2, Triangle, Circle, Square, Maximize, Menu, ChevronLeft } from 'lucide-react';
 
 // Apps
@@ -217,7 +216,7 @@ const App: React.FC = () => {
         duration: 0.5, 
         staggerDelay: 30, 
         bezier: 'cubic-bezier(0.34, 1.56, 0.64, 1)', 
-        translateY: 40,
+        translateY: 0,
         blurEnabled: false, // Disabled for performance
         scaleIn: 0.8
     });
@@ -707,15 +706,15 @@ const App: React.FC = () => {
             if (homeBarRef.current) {
                 // Limit the drag of the home bar to -10px max
                 const barDelta = Math.max(dampedDelta, -10);
-                homeBarRef.current.style.transform = `translateY(${barDelta}px)`;
+                homeBarRef.current.style.transform = `translate3d(0, ${barDelta}px, 0)`;
             }
             
             // ONLY animate app window if an app is actually open
             if (appWindowContainerRef.current && appState.isOpen && !appState.isClosing) {
                 // Scale down slightly as we drag up
                 const scale = Math.max(0.8, 1 + (dampedDelta / 1000));
-                // Move up with drag
-                appWindowContainerRef.current.style.transform = `translateY(${dampedDelta}px) scale(${scale})`;
+                // Move up with drag (Forced GPU acceleration)
+                appWindowContainerRef.current.style.transform = `translate3d(0, ${dampedDelta}px, 0) scale3d(${scale}, ${scale}, 1)`;
                 // Add border radius effect
                 appWindowContainerRef.current.style.borderRadius = `${Math.min(40, Math.abs(dampedDelta) / 5)}px`;
             }
@@ -827,8 +826,7 @@ const App: React.FC = () => {
     `;
 
     return (
-        <MotionConfig transition={{ type: "spring", stiffness: 300, damping: 30 }}>
-            <div className={`flex justify-center items-center h-screen bg-[#0f172a] overflow-hidden font-['Cairo'] ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+        <div className={`flex justify-center items-center h-screen bg-[#0f172a] overflow-hidden font-['Cairo'] ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
             
             {/* Resize Control Button */}
             <button 
@@ -903,7 +901,7 @@ const App: React.FC = () => {
             )}
 
             <div 
-                className={`relative transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${fullScreen ? 'fixed inset-0 w-full h-full z-50 p-0 m-0' : ''}`}
+                className={`relative transition-all duration-500 ease-[cubic-bezier(0.16, 1, 0.3, 1)] ${fullScreen ? 'fixed inset-0 w-full h-full z-50 p-0 m-0' : ''}`}
                 style={{ 
                     width: fullScreen ? '100%' : `${frameWidth}px`, 
                     height: fullScreen ? '100%' : `${frameHeight}px`, 
@@ -913,7 +911,7 @@ const App: React.FC = () => {
                     backgroundColor: deviceTheme.hex, 
                     boxShadow: fullScreen ? 'none' : '0 0 0 2px #d1d2d4, 0 25px 50px rgba(0,0,0,0.5), inset 0 0 8px rgba(0,0,0,0.2)', 
                     padding: fullScreen ? '0' : `${screenBezelWidth}px`,
-                    transform: fullScreen ? 'none' : `scale(${containerScale})`,
+                    transform: fullScreen ? 'none' : `scale3d(${containerScale}, ${containerScale}, 1)`,
                     transformOrigin: 'center center'
                 }}
             >
@@ -974,12 +972,12 @@ const App: React.FC = () => {
                                     style={{ 
                                         backgroundImage: `url(${homeWallpaper})`, 
                                         transform: shouldShowBlur 
-                                            ? `scale(${animationSettings.wallpaperScale || 1.1})` 
+                                            ? `scale3d(${animationSettings.wallpaperScale || 1.1}, ${animationSettings.wallpaperScale || 1.1}, 1)` 
                                             : (isEditing 
-                                                ? 'scale(1.0)' 
+                                                ? 'scale3d(1.0, 1.0, 1)' 
                                                 : (isAOD 
-                                                    ? 'scale(0.95)' 
-                                                    : `scale(${ws.scale})`
+                                                    ? 'scale3d(0.95, 0.95, 1)' 
+                                                    : `scale3d(${ws.scale}, ${ws.scale}, 1)`
                                                 )
                                             ), 
                                         willChange: 'transform, filter', 
@@ -996,7 +994,7 @@ const App: React.FC = () => {
 
                             <div className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-700" style={{ opacity: isAOD ? 0.8 : 0 }}></div>
 
-                            <div className={`relative h-full transition-all duration-700 pointer-events-auto`} style={{ opacity: isAOD ? 0 : 1, transform: isAOD ? 'scale(0.9)' : 'scale(1)', paddingTop: fullScreen ? '20px' : '0' }}>
+                            <div className={`relative h-full transition-all duration-700 pointer-events-auto`} style={{ opacity: isAOD ? 0 : 1, transform: isAOD ? 'scale3d(0.9, 0.9, 1)' : 'scale3d(1, 1, 1)', paddingTop: fullScreen ? '20px' : '0' }}>
                                 <HomeScreen 
                                     homeGrid={homeGrid} dockGrid={dockGrid} folders={folders} setHomeGrid={setHomeGrid} setDockGrid={setDockGrid} setFolders={setFolders} allAppsMap={allApps}
                                     onOpenApp={openApp} iconStyle={iconStyle as any} activeAppId={appState.activeAppId} isClosing={appState.isClosing} iconScale={iconScale} iconBorderRadius={iconBorderRadius}
@@ -1111,12 +1109,11 @@ const App: React.FC = () => {
             </div>
             <style>{`
                 @keyframes shimmer {
-                    0% { transform: translateX(-100%) skewX(12deg); }
-                    100% { transform: translateX(200%) skewX(12deg); }
+                    0% { transform: translate3d(-100%, 0, 0) skewX(12deg); }
+                    100% { transform: translate3d(200%, 0, 0) skewX(12deg); }
                 }
             `}</style>
         </div>
-    </MotionConfig>
     );
 };
 

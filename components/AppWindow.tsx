@@ -24,6 +24,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
     const iconImageRef = useRef<HTMLDivElement>(null); 
     
     const [showContent, setShowContent] = useState(false);
+    const [isAppReady, setIsAppReady] = useState(false); // New: Tracks if app should be "running"
     const [isAnimating, setIsAnimating] = useState(true);
     const [shouldBounce, setShouldBounce] = useState(false); 
     
@@ -46,15 +47,19 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
         if (isClosing) {
             setIsAnimating(true);
             setShowContent(false); 
+            setIsAppReady(false); // Freeze immediately on exit
             
             if (isColorOSMode || closeStyle === 'samsung_squash') {
                 setTimeout(() => setShouldBounce(true), animationSettings.duration * 1000);
             }
         } else {
             setIsAnimating(true); 
-            setShowContent(true); // Trigger immediately for symmetric opening
+            // We show the "shell" immediately, but not the "logic"
+            setShowContent(true); 
+            
             timer = setTimeout(() => {
                 setIsAnimating(false);
+                setIsAppReady(true); // Start app logic only after animation completes
             }, animationSettings.duration * 1000);
         }
         return () => clearTimeout(timer);
@@ -78,17 +83,17 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ease`;
                     el.style.opacity = '0';
-                    el.style.transform = 'scale(0.8)';
+                    el.style.transform = 'scale3d(0.8, 0.8, 1)';
                 });
             } else {
                 // Fallback open animation
                 el.style.transition = 'none';
                 el.style.opacity = '0';
-                el.style.transform = 'scale(0.8)';
+                el.style.transform = 'scale3d(0.8, 0.8, 1)';
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ${animationSettings.bezier}`;
                     el.style.opacity = '1';
-                    el.style.transform = 'scale(1)';
+                    el.style.transform = 'scale3d(1, 1, 1)';
                 });
             }
             return;
@@ -109,33 +114,35 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
 
         if (isClosing) {
             // CLOSING ANIMATION
-            el.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0.001deg)';
+            el.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0.001deg)';
             el.style.borderRadius = windowStateBorderRadius;
             el.style.opacity = '1';
             
             if (iconImageRef.current) {
                 iconImageRef.current.style.transition = 'none';
-                iconImageRef.current.style.transform = (animationSettings.iconZoomEnabled ?? true) ? 'scale(1.8) rotate(0.001deg)' : 'scale(1) rotate(0.001deg)';
+                iconImageRef.current.style.transform = (animationSettings.iconZoomEnabled ?? true) ? 'scale3d(1.8, 1.8, 1) rotate(0.001deg)' : 'scale3d(1, 1, 1) rotate(0.001deg)';
             }
 
             if (closeStyle === 'fade') {
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ease`;
                     el.style.opacity = '0';
-                    el.style.transform = `scale(${animationSettings.appCloseScale || 0.9}) rotate(0.001deg)`;
+                    const s = animationSettings.appCloseScale || 0.9;
+                    el.style.transform = `scale3d(${s}, ${s}, 1) rotate(0.001deg)`;
                 });
             } else if (closeStyle === 'scale') {
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ${animationSettings.bezier}`;
                     el.style.opacity = '0';
-                    el.style.transform = `scale(${animationSettings.appCloseScale || 0.5}) rotate(0.001deg)`;
+                    const s = animationSettings.appCloseScale || 0.5;
+                    el.style.transform = `scale3d(${s}, ${s}, 1) rotate(0.001deg)`;
                 });
             } else if (closeStyle === 'ORX') {
                 // ORX Closing: translateY(-150px) scale(0.01) opacity(0)
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ${animationSettings.bezier}`;
                     el.style.opacity = '0';
-                    el.style.transform = 'translate3d(0, -150px, 0) scale(0.01) rotate(0.001deg)';
+                    el.style.transform = 'translate3d(0, -150px, 0) scale3d(0.01, 0.01, 1) rotate(0.001deg)';
                 });
             } else {
                 // MORPH LOGIC (Standard iOS style)
@@ -158,7 +165,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
 
                     if (iconImageRef.current) {
                         iconImageRef.current.style.transition = `transform ${animationSettings.duration}s ${animationSettings.bezier}`;
-                        iconImageRef.current.style.transform = 'scale(1) rotate(0.001deg)';
+                        iconImageRef.current.style.transform = 'scale3d(1, 1, 1) rotate(0.001deg)';
                     }
                 });
             }
@@ -168,7 +175,8 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
             
             if (closeStyle === 'fade') {
                 el.style.transition = 'none';
-                el.style.transform = `scale(${animationSettings.appCloseScale || 0.9}) rotate(0.001deg)`;
+                const s = animationSettings.appCloseScale || 0.9;
+                el.style.transform = `scale3d(${s}, ${s}, 1) rotate(0.001deg)`;
                 el.style.opacity = '0';
                 el.style.borderRadius = windowStateBorderRadius;
                 
@@ -176,13 +184,14 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                 
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ease`;
-                    el.style.transform = 'scale(1) rotate(0.001deg)';
+                    el.style.transform = 'scale3d(1, 1, 1) rotate(0.001deg)';
                     el.style.opacity = '1';
                 });
                 return;
             } else if (closeStyle === 'scale') {
                 el.style.transition = 'none';
-                el.style.transform = `scale(${animationSettings.appCloseScale || 0.5}) rotate(0.001deg)`;
+                const s = animationSettings.appCloseScale || 0.5;
+                el.style.transform = `scale3d(${s}, ${s}, 1) rotate(0.001deg)`;
                 el.style.opacity = '0';
                 el.style.borderRadius = windowStateBorderRadius;
                 
@@ -190,14 +199,14 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                 
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ${animationSettings.bezier}`;
-                    el.style.transform = 'scale(1) rotate(0.001deg)';
+                    el.style.transform = 'scale3d(1, 1, 1) rotate(0.001deg)';
                     el.style.opacity = '1';
                 });
                 return;
             } else if (closeStyle === 'ORX') {
                 // ORX Opening: translateY(-150px) scale(0.01) opacity(0) -> translate3d(0, 0, 0) scale(1) opacity(1)
                 el.style.transition = 'none';
-                el.style.transform = 'translate3d(0, -150px, 0) scale(0.01) rotate(0.001deg)';
+                el.style.transform = 'translate3d(0, -150px, 0) scale3d(0.01, 0.01, 1) rotate(0.001deg)';
                 el.style.opacity = '0';
                 el.style.borderRadius = windowStateBorderRadius;
                 
@@ -205,7 +214,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                 
                 requestAnimationFrame(() => {
                     el.style.transition = `opacity ${animationSettings.duration}s ease, transform ${animationSettings.duration}s ${animationSettings.bezier}`;
-                    el.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0.001deg)';
+                    el.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0.001deg)';
                     el.style.opacity = '1';
                 });
                 return;
@@ -224,7 +233,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
 
             if (iconImageRef.current) {
                 iconImageRef.current.style.transition = 'none';
-                iconImageRef.current.style.transform = 'scale(1) rotate(0.001deg)';
+                iconImageRef.current.style.transform = 'scale3d(1, 1, 1) rotate(0.001deg)';
             }
 
             el.getBoundingClientRect(); // Force Reflow
@@ -242,7 +251,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
 
                 if (iconImageRef.current) {
                     iconImageRef.current.style.transition = `transform ${animationSettings.duration}s ${animationSettings.bezier}`;
-                    iconImageRef.current.style.transform = (animationSettings.iconZoomEnabled ?? true) ? 'scale(1.8) rotate(0.001deg)' : 'scale(1) rotate(0.001deg)';
+                    iconImageRef.current.style.transform = (animationSettings.iconZoomEnabled ?? true) ? 'scale3d(1.8, 1.8, 1) rotate(0.001deg)' : 'scale3d(1, 1, 1) rotate(0.001deg)';
                 }
             });
         }
@@ -290,56 +299,57 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                 position: 'absolute',
                 top: 0, left: 0, width: '100%', height: '100%',
                 zIndex: 250, transformOrigin: 'top left',
-                backgroundColor: initialBgColor,
+                backgroundColor: isClosing ? initialBgColor : '#ffffff',
                 pointerEvents: (isClosing || isAnimating) ? 'none' : 'auto',
                 ...renderingProps
             }}
         >
-            {/* Icon Layers Container */}
+            {/* Flattened Icon Layer for better performance (صندوق واحد خفيف) */}
             <div 
                 ref={iconContainerRef}
-                className="absolute inset-0 pointer-events-none origin-center"
+                className={`absolute inset-0 pointer-events-none origin-center flex items-center justify-center ${shouldBounce ? 'animate-bounce-layer' : ''}`}
                 style={{ 
-                    opacity: (showContent && !isClosing) ? 0 : 1, 
-                    transition: 'opacity 0.2s ease',
+                    opacity: (isAppReady && !isClosing) ? 0 : 1, 
+                    transition: 'opacity 0.3s ease-in-out',
                     willChange: 'transform'
                 }}
             >
-                <div className={`w-full h-full flex items-center justify-center ${shouldBounce ? 'animate-bounce-layer' : ''}`}>
-                    <div 
-                        ref={iconImageRef} 
-                        className={`w-full h-full ${bgClass || 'bg-white'} bg-center bg-no-repeat`}
-                        style={{ 
-                            backgroundImage: `url(${app.icon})`,
-                            backgroundSize: bgSize,
-                            backgroundColor: initialBgColor,
-                            imageRendering: 'auto',
-                            WebkitBackfaceVisibility: 'hidden',
-                            backfaceVisibility: 'hidden'
-                        }}
-                    />
-                </div>
+                <div 
+                    ref={iconImageRef} 
+                    className="w-full h-full bg-white bg-center bg-no-repeat"
+                    style={{ 
+                        // Show icon only when closing to maintain morph effect back to home
+                        backgroundImage: isClosing ? `url(${app.icon})` : 'none',
+                        backgroundSize: bgSize,
+                        backgroundColor: '#ffffff',
+                        imageRendering: 'auto',
+                        WebkitBackfaceVisibility: 'hidden',
+                        backfaceVisibility: 'hidden'
+                    }}
+                />
             </div>
 
             {/* App UI Content Layer */}
             <div 
                 className="w-full h-full flex flex-col relative bg-inherit z-10"
                 style={{ 
-                    opacity: showContent ? 1 : 0,
-                    transform: showContent ? 'scale(1)' : `scale(${animationSettings.appLaunchScale ?? animationSettings.appOpenScale ?? 0.8})`,
-                    transition: `opacity 0.2s ease-out, transform ${animationSettings.duration}s ${animationSettings.bezier}`,
-                    pointerEvents: showContent ? 'auto' : 'none'
+                    opacity: isAppReady ? 1 : 0,
+                    transform: isAppReady ? 'scale3d(1, 1, 1)' : `scale3d(${animationSettings.appLaunchScale ?? animationSettings.appOpenScale ?? 0.8}, ${animationSettings.appLaunchScale ?? animationSettings.appOpenScale ?? 0.8}, 1)`,
+                    transition: `opacity 0.3s ease-out, transform ${animationSettings.duration}s ${animationSettings.bezier}`,
+                    pointerEvents: isAppReady ? 'auto' : 'none',
+                    // Performance optimization: skip rendering/layout when not ready
+                    contentVisibility: isAppReady ? 'visible' : 'hidden'
                 }}
             >
-                {/* Performance Rule: Unmount component immediately when closing to save resources */}
-                {showContent && app.component}
+                {/* Performance Rule: Mount component ONLY when animation completes, Unmount immediately when closing */}
+                {isAppReady && app.component}
                 
                 {/* Opening Flash Effect */}
                 {animationSettings.appOpeningFlashEnabled && !isClosing && (
                     <div 
                         className="absolute inset-0 bg-white pointer-events-none z-[300]"
                         style={{
-                            opacity: showContent ? 0 : 0.8,
+                            opacity: isAppReady ? 0 : 0.8,
                             transition: `opacity ${animationSettings.duration * 0.8}s ease-out`
                         }}
                     />
@@ -353,7 +363,7 @@ const AppWindow: React.FC<AppWindowProps> = ({ app, originRect, onClose, isClosi
                     60% { transform: scale3d(0.95, 1.05, 1); }
                     100% { transform: scale3d(1, 1, 1); }
                 }
-                .animate-bounce-layer { animation: bounce-layer 0.4s ease-out; }
+                .animate-bounce-layer { animation: bounce-layer 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
             `}</style>
         </div>
     );

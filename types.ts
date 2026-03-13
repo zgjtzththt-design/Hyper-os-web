@@ -91,6 +91,7 @@ export interface AnimationSettings {
     // 15 NEW DEVELOPER ANIMATION SETTINGS
     springStiffness?: number; // 100 - 500
     springDamping?: number; // 10 - 100
+    springMass?: number; // 0.5 - 2.0
     appLaunchScale?: number; // 0.5 - 1.2
     appCloseScale?: number; // 0.5 - 1.2
     iconPressScale?: number; // 0.8 - 1.0

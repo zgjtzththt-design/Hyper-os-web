@@ -52,10 +52,10 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onComplete }) => {
         <div 
             className={`relative overflow-hidden bg-white/10 backdrop-blur-[40px] border border-white/20 shadow-[0_8px_32px_0_rgba(31,38,135,0.15)] ${className}`}
             style={{ 
-                animation: `floatUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards`,
+                animation: `floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards`,
                 animationDelay: `${delay}ms`,
                 opacity: 0,
-                transform: 'translateY(20px)'
+                transform: 'translate3d(0, 20px, 0)'
             }}
         >
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none"></div>
@@ -254,22 +254,22 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onComplete }) => {
 
             <style>{`
                 @keyframes floatUp {
-                    from { opacity: 0; transform: translateY(30px) scale(0.95); }
-                    to { opacity: 1; transform: translateY(0) scale(1); }
+                    from { opacity: 0; transform: translate3d(0, 30px, 0) scale3d(0.95, 0.95, 1); }
+                    to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
                 }
                 @keyframes slideInRight {
-                    from { opacity: 0; transform: translateX(${isRTL ? '-30px' : '30px'}); }
-                    to { opacity: 1; transform: translateX(0); }
+                    from { opacity: 0; transform: translate3d(${isRTL ? '-30px' : '30px'}, 0, 0); }
+                    to { opacity: 1; transform: translate3d(0, 0, 0); }
                 }
                 @keyframes blob {
-                    0% { transform: translate(0px, 0px) scale(1); }
-                    33% { transform: translate(30px, -50px) scale(1.1); }
-                    66% { transform: translate(-20px, 20px) scale(0.9); }
-                    100% { transform: translate(0px, 0px) scale(1); }
+                    0% { transform: translate3d(0px, 0px, 0) scale3d(1, 1, 1); }
+                    33% { transform: translate3d(30px, -50px, 0) scale3d(1.1, 1.1, 1); }
+                    66% { transform: translate3d(-20px, 20px, 0) scale3d(0.9, 0.9, 1); }
+                    100% { transform: translate3d(0px, 0px, 0) scale3d(1, 1, 1); }
                 }
                 @keyframes shimmer {
-                    0% { transform: translateX(-100%); }
-                    100% { transform: translateX(100%); }
+                    0% { transform: translate3d(-100%, 0, 0); }
+                    100% { transform: translate3d(100%, 0, 0); }
                 }
             `}</style>
         </div>
